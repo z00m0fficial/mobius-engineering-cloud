@@ -1,0 +1,57 @@
+name: Reusable Mobius CI
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        required: false
+        type: string
+        default: "22"
+      run-lint:
+        required: false
+        type: boolean
+        default: true
+      run-typecheck:
+        required: false
+        type: boolean
+        default: true
+      run-security:
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  validate:
+    name: Build, Test, Lint, Type Check, Security
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+      - name: Lint
+        if: ${{ inputs.run-lint }}
+        run: npm run lint --if-present
+
+      - name: Type Check
+        if: ${{ inputs.run-typecheck }}
+        run: npx tsc --noEmit
+
+      - name: Security Scan
+        if: ${{ inputs.run-security }}
+        run: npm audit --audit-level=high
