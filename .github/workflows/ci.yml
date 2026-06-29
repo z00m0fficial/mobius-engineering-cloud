@@ -1,0 +1,15 @@
+name: MEC CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    uses: ./.github/workflows/reusable-ci.yml
+    with:
+      node-version: "22"
+      run-lint: true
+      run-typecheck: true
+      run-security: true
